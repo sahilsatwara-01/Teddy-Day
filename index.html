@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Teddy Day 🧸</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(135deg,#ffb6c1,#ffd6e8);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      color:#4a2c2a
+    }
+    .card{
+      background:#fff0f6;
+      width:92%;max-width:500px;
+      border-radius:30px;
+      padding:32px 24px 38px;
+      text-align:center;
+      box-shadow:0 25px 70px rgba(0,0,0,.25);
+      animation:popIn 1s ease
+    }
+    h1{font-family:'Pacifico',cursive;color:#d6336c;font-size:2.6rem;margin-bottom:10px}
+    .subtitle{color:#7a3e3e;margin-bottom:14px}
+    .teddy{font-size:4.2rem;animation:bounce 1.6s infinite}
+    .message{min-height:4em;margin:18px 0;font-size:1.05rem}
+    button{margin-top:14px;padding:12px 30px;border:none;border-radius:30px;background:linear-gradient(135deg,#ff6b9a,#ffb3c6);color:#4a2c2a;font-size:1rem;cursor:pointer}
+    button:disabled{opacity:.6;cursor:default}
+    .signature{margin-top:18px;color:#7a3e3e}
+    .floating{position:absolute;font-size:1.8rem;animation:floatUp 6s linear infinite;pointer-events:none}
+
+    #dressStage{
+      position:relative;
+      width:160px;
+      height:180px;
+      margin:12px auto;
+      font-size:4.2rem;
+      line-height:180px;
+    }
+    #dressStage span{position:absolute;left:50%;transform:translateX(-50%)}
+    #baseTeddy{top:30px}
+    #hat{top:0;font-size:2rem}
+    #crown{top:-8px;font-size:2rem}
+    #scarf{top:43px;font-size:1.5rem}
+    #shirt{top:63px;font-size:2rem}
+
+    .celebrate{animation:celebrate 1s infinite}
+
+    @keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+    @keyframes floatUp{from{transform:translateY(110vh)}to{transform:translateY(-20vh)}}
+    @keyframes heartPulse{0%{transform:scale(.5);opacity:0}50%{transform:scale(1.4);opacity:1}100%{transform:scale(2);opacity:0}}
+    @keyframes celebrate{0%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.15)}100%{transform:translateX(-50%) scale(1)}}
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>Happy Teddy Day 🧸</h1>
+  <div class="subtitle">Hey <span id="herName">Deeksha</span>, this teddy is hugging you for me 💕</div>
+  <div class="teddy">🧸</div>
+  <div class="message" id="message"></div>
+
+  <div id="hugGame" style="display:none">
+    <p>Give me hugs 🤗</p>
+    <div>Hugs: <span id="hugCount">0</span></div>
+    <button id="hugBtn">🤍 Hug Me(Jitne naam me letters , utne hugs dena phir kuch ayega)</button>
+  </div>
+
+  <div id="catchGame" style="display:none">
+    <p>Catch the teddy 🧸</p>
+    <div id="catchArea" style="position:relative;height:140px;border-radius:18px;background:#ffd6e8;overflow:hidden"></div>
+  </div>
+
+  <div id="feedGame" style="display:none">
+    <p>Feed the teddy 🍯</p>
+    <div>Feeds: <span id="feedCount">0</span>/3</div>
+    <button id="feedBtn">🍯 Feed Teddy</button>
+  </div>
+
+  <div id="dressGame" style="display:none">
+    <p>Dress the teddy 🎀</p>
+    <div id="dressStage">
+      <span id="baseTeddy">🧸</span>
+      <span id="hat" style="display:none">🎩</span>
+      <span id="crown" style="display:none">👑</span>
+      <span id="scarf" style="display:none">🧣</span>
+      <span id="shirt" style="display:none">👕</span>
+    </div>
+    <button class="dressBtn" data-item="hat">🎩</button>
+    <button class="dressBtn" data-item="scarf">🧣</button>
+    <button class="dressBtn" data-item="shirt">👕</button>
+    <button class="dressBtn" data-item="crown">👑</button>
+  </div>
+
+  <button id="btn">Open my teddy hug 🤍</button>
+  <div class="signature">— <span id="myName">Your Luffy</span></div>
+</div>
+
+<div id="finalPopup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);align-items:center;justify-content:center">
+  <div style="background:#fff0f6;padding:26px;border-radius:26px;text-align:center">
+    <h2 style="font-family:'Pacifico',cursive;color:#d6336c">Big Teddy Hug!</h2>
+    <p>My arms are always around you 🤗</p>
+    <button onclick="closePopup()">Hug back 🤍</button>
+  </div>
+</div>
+
+<script>
+const herName=document.getElementById('herName').innerText;
+const myName=document.getElementById('myName').innerText;
+
+const messages=[`Hey ${herName} 🧸`,'This teddy carries all my warmth 🤍','Whenever you hug it, imagine it is me 🤗',`Happy Teddy Day 💖 — ${myName}`];
+let msgIndex=0,charIndex=0;
+const messageEl=document.getElementById('message');
+const btn=document.getElementById('btn');
+
+btn.onclick=startTyping;
+
+function startTyping(){
+  btn.disabled=true;
+  messageEl.innerHTML='';
+  msgIndex=0;charIndex=0;
+  typeNext();
+}
+
+function typeNext(){
+  const current=messages[msgIndex];
+  if(charIndex<current.length){
+    messageEl.innerHTML+=current.charAt(charIndex++);
+    setTimeout(typeNext,50);
+  }else{
+    setTimeout(()=>{
+      msgIndex++;
+      if(msgIndex<messages.length){
+        messageEl.innerHTML='';charIndex=0;typeNext();
+      }else{
+        hugGame.style.display='block';
+      }
+    },900);
+  }
+}
+
+let hugs=0;
+hugBtn.onclick=()=>{
+  hugs++;
+  hugCount.innerText=hugs;
+  if(hugs===6){
+    hugGame.style.display='none';
+    startCatchGame();
+  }
+};
+
+function startCatchGame(){
+  catchGame.style.display='block';
+  const area=document.getElementById('catchArea');
+  const teddy=document.createElement('div');
+  teddy.textContent='🧸';
+  teddy.style.position='absolute';
+  teddy.style.fontSize='2.4rem';
+  area.appendChild(teddy);
+  let pos=0;
+  const move=setInterval(()=>{
+    pos+=5;
+    teddy.style.left=pos+'px';
+    if(pos>area.clientWidth){pos=-40}
+  },40);
+  teddy.onclick=()=>{
+    clearInterval(move);
+    catchGame.style.display='none';
+    feedGame.style.display='block';
+  };
+}
+
+let feeds=0;
+feedBtn.onclick=()=>{
+  feeds++;
+  feedCount.innerText=feeds;
+  if(feeds===3){
+    feedGame.style.display='none';
+    dressGame.style.display='block';
+  }
+};
+
+const clothes=['hat','crown','scarf','shirt'];
+document.querySelectorAll('.dressBtn').forEach(btn=>{
+  btn.onclick=()=>{
+    const el=document.getElementById(btn.dataset.item);
+    el.style.display=el.style.display==='none'?'block':'none';
+
+    const worn=clothes.every(id=>document.getElementById(id).style.display==='block');
+    if(worn){
+      baseTeddy.classList.add('celebrate');
+      setTimeout(()=>finalPopup.style.display='flex',600);
+    }
+  };
+});
+
+function closePopup(){finalPopup.style.display='none';}
+
+function createFloat(){
+  const f=document.createElement('div');
+  f.className='floating';
+  f.textContent=['🧸','🤍','💕'][Math.floor(Math.random()*3)];
+  f.style.left=Math.random()*100+'vw';
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),6000);
+}
+setInterval(createFloat,700);
+
+document.addEventListener('click',e=>{
+  pulse(e.clientX,e.clientY);
+  spellName(e.clientX,e.clientY);
+});
+
+function spellName(x,y){
+  herName.split('').forEach((l,i)=>{
+    setTimeout(()=>{
+      const s=document.createElement('div');
+      s.textContent=l;
+      s.style.position='fixed';
+      s.style.left=x+i*14+'px';
+      s.style.top=y+'px';
+      s.style.fontFamily='Pacifico,cursive';
+      s.style.color='#d6336c';
+      s.style.transition='all 1.5s';
+      document.body.appendChild(s);
+      setTimeout(()=>{s.style.top=y-120+'px';s.style.opacity='0';},50);
+      setTimeout(()=>s.remove(),1600);
+    },i*120);
+  });
+}
+
+function pulse(x,y){
+  const h=document.createElement('div');
+  h.textContent='❤️';
+  h.style.position='fixed';
+  h.style.left=x+'px';
+  h.style.top=y+'px';
+  h.style.fontSize='2.4rem';
+  h.style.animation='heartPulse 1.2s';
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),1200);
+}
+</script>
+</body>
+</html>
